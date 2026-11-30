@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wanderlust - Travel Planner</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- RESET & BASICS --- */
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* Beautiful Gradient Background */
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+
+    /* --- MAIN CONTAINER (Glass Effect) --- */
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.5rem;
+      color: #764ba2;
+      margin-bottom: 10px;
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      color: #555;
+      margin-bottom: 15px;
+    }
+
+    p { color: #666; }
+
+    /* --- FORMS & INPUTS --- */
+    input[type="text"], select {
+      width: 80%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 2px solid #ddd;
+      border-radius: 25px;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.3s;
+      text-align: center;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: #764ba2;
+      box-shadow: 0 0 8px rgba(118, 75, 162, 0.2);
+    }
+
+    /* --- BUTTONS --- */
+    button {
+      background: linear-gradient(to right, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin: 5px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+    }
+
+    button:active { transform: translateY(0); }
+
+    /* --- CARDS (Destinations) --- */
+    #destination-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: white;
+      border-left: 5px solid #764ba2;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      text-align: left;
+      transition: 0.3s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .card-info h3 { margin: 0 0 5px 0; color: #333; }
+    .card-info p { margin: 0; font-size: 0.9rem; color: #888; }
+    
+    .card button {
+      padding: 8px 15px;
+      font-size: 0.8rem;
+      background: #444; /* Darker button for contrast in card */
+    }
+
+    /* --- UTILITIES --- */
+    .hidden { display: none; }
+    .fade-in { animation: fadeIn 0.5s ease-in-out; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .location-display {
+      font-weight: bold;
+      color: #2c3e50;
+      background: #eef2f3;
+      padding: 10px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 10px;
+    }
+
+    .error { color: #e74c3c; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="container fade-in">
+    <h1>✈️ Wanderlust</h1>
+    <p>Find your perfect getaway</p>
+    <hr style="border: 0; height: 1px; background: #ddd; margin: 20px 0;">
+
+    <div id="location-section">
+      <h2>Where are you starting from?</h2>
+      <input type="text" id="locationInput" placeholder="e.g., Bangalore, Mumbai">
+      <br>
+      <button onclick="saveLocation()">📍 Save Location</button>
+      <br>
+      <div id="displayLocation"></div>
+    </div>
+
+    <div id="decision-section" class="hidden fade-in" style="margin-top: 20px;">
+      <h2>How should we choose?</h2>
+      <button onclick="askDestination()">I know where to go</button>
+      <button onclick="showClimateOptions()">Suggest by Weather</button>
+    </div>
+
+    <div id="climateForm" class="hidden fade-in">
+      <h2>Pick your Vibe</h2>
+      <select id="climateSelect">
+         <option value="">-- Select Preference --</option>
+         <option value="hill">⛰️ Hill Station</option>
+         <option value="sea">🏖️ Sea / Beach</option>
+         <option value="cool">❄️ Cool Weather</option>
+         <option value="breezy">🍃 Breezy</option>
+         <option value="sunny">☀️ Sunny</option>
+      </select>
+      <br>
+      <button onclick="submitClimateSelection()">Find Destinations</button>
+    </div>
+
+    <div id="destination-input-section" class="hidden fade-in">
+      <h2>Where to?</h2>
+      <input type="text" id="desiredDestinationInput" placeholder="e.g., Goa">
+      <br>
+      <button onclick="submitDesiredDestination()">Check Details</button>
+    </div>
+
+    <div id="destination-list"></div>
+  </div>
+
+  <script>
+    let currentLocation = ''; 
+    const destinations = [
+        { name: "Mysore", climate: "cool" },
+        { name: "Coorg", climate: "hill" },
+        { name: "Hampi", climate: "sunny" },
+        { name: "Pondicherry", climate: "sea" },
+        { name: "Nandi Hills", climate: "breezy" }
+    ];
+
+    // Helper to add emojis based on climate
+    const climateEmojis = {
+        "hill": "⛰️", "sea": "🏖️", "cool": "❄️", "breezy": "🍃", "sunny": "☀️", "Custom Selection": "✨"
+    };
+
+    function saveLocation() {
+        const input = document.getElementById('locationInput');
+        currentLocation = input.value.trim();
+        const displayDiv = document.getElementById('displayLocation');
+        
+        if (currentLocation) {
+            displayDiv.className = 'location-display';
+            displayDiv.textContent = `📍 Starting from: ${currentLocation}`;
+            input.value = ''; // Clear input
+            
+            // Show next section smoothly
+            document.getElementById('decision-section').classList.remove('hidden');
+        } else {
+            alert("Please enter a location!");
+        }
+    }
+
+    function askDestination() {
+        hideAllForms();
+        document.getElementById('destination-input-section').classList.remove('hidden');
+    }
+
+    function showClimateOptions() {
+        hideAllForms();
+        document.getElementById('climateForm').classList.remove('hidden');
+    }
+
+    function hideAllForms() {
+        document.getElementById('climateForm').classList.add('hidden');
+        document.getElementById('destination-input-section').classList.add('hidden');
+        document.getElementById('destination-list').innerHTML = ""; // Clear previous results
+    }
+
+    function displayDestinations(list) {
+        const container = document.getElementById("destination-list");
+        container.innerHTML = "";
+        
+        if(list.length === 0) {
+            container.innerHTML = "<p>No destinations found matching that criteria.</p>";
+            return;
+        }
+
+        list.forEach(dest => {
+            const emoji = climateEmojis[dest.climate] || "🌍";
+            container.innerHTML += `
+            <div class="card fade-in">
+                <div class="card-info">
+                    <h3>${dest.name}</h3>
+                    <p>${emoji} <strong>Climate:</strong> ${dest.climate}</p>
+                </div>
+                <button onclick="sendFinalDestinationToBackend('${dest.name}')">Select ➜</button>
+            </div>`;
+        });
+    }
+
+    function submitClimateSelection() {
+        const climate = document.getElementById('climateSelect').value;
+        if (!climate) return alert("Select a climate!");
+        const filtered = destinations.filter(d => d.climate === climate);
+        displayDestinations(filtered);
+    }
+
+    async function submitDesiredDestination() {
+        const dest = document.getElementById('desiredDestinationInput').value.trim();
+        if (!currentLocation) return alert("Save location first!");
+        
+        displayDestinations([{name: dest, climate: "Custom Selection"}]); 
+    }
+
+    async function sendFinalDestinationToBackend(finalDest) {
+        if (!currentLocation) return alert("Save location first!");
+        
+        // Show loading state
+        const container = document.getElementById("destination-list");
+        container.innerHTML = "<p>Processing your request...</p>";
+
+        try {
+            const response = await fetch('/final_decision', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source_location: currentLocation, final_destination: finalDest })
+            });
+            const result = await response.json();
+            
+            if (result.redirect_url) {
+                window.location.href = result.redirect_url;
+            } else {
+                alert("Error: " + result.error);
+                // Redisplay list if error
+                displayDestinations(destinations);
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Network Error");
+        }
+    }
+  </script>
+</body>
+</html>

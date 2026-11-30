@@ -1,0 +1,6 @@
+Destination,Distance(km),Time(hours),Transport,Hotels
+Mysore,145,3.5,Plane:3000+ADs-Bus:500+ADs-Car:1500,Radisson Blu+ADs-Royal Orchid+ADs-Sandesh The Prince
+Coorg,265,6,Plane:3500+ADs-Bus:600+ADs-Car:1800,Taj Madikeri+ADs-The Tamara+ADs-Heritage Resort
+Hampi,245,5.5,Plane:3200+ADs-Bus:550+ADs-Car:1700,Gateway Hotel+ADs-Trivik Hotels+ADs-Coffee County
+Pondicherry,310,6.5,Plane:4000+ADs-Bus:600+ADs-Car:2000,Le Dupleix+ADs-Accord+ADs-Promenade
+Nandi Hills,60,1.5,Plane:Not Available+ADs-Bus:150+ADs-Car:500,Mount Palazzo+ADs-Discovery Village+ADs-Prestige Golfshire

@@ -1,0 +1,27 @@
+# Python virtual environments
+venv/
+venv314/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Compiled C binary (built from source, not committed)
+travel_info
+
+# Environment variable files (may contain secrets)
+.env
+.env.*
+
+# LibreOffice lock files
+.~lock.*#
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
